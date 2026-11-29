@@ -4,7 +4,7 @@
 
 <p align="center"><strong>English</strong> · <a href="README.zh-CN.md"><kbd>简体中文</kbd></a></p>
 
-<p align="center"><strong>Benchmarking Context-Aware Agentic Time Series Forecasting Beyond Predictive Accuracy</strong></p>
+<p align="center"><strong>The World Behind the Numbers<br />Benchmarking Context-Aware Agentic Time Series Forecasting</strong></p>
 
 <p align="center">
   <a href="https://castworld-bench.github.io/"><img src="docs/assets/icons/link-project.svg" height="40" alt="Project Page" /></a>
@@ -13,7 +13,7 @@
   <a href="docs/GETTING_STARTED.md"><img src="docs/assets/icons/link-documentation.svg" height="40" alt="Documentation" /></a>
 </p>
 
-CastWorld evaluates how LLM-driven agents acquire evidence, construct and revise numerical forecasts, and select final predictions in a shared context-aware environment. It combines a context-rich dataset suite, a lightweight, modular state-adaptive forecasting harness, and decision-centric evaluation.
+CastWorld is a unified benchmark for context-aware time series forecasting agents. It integrates datasets with multidimensional real-world context, a standardized and extensible forecasting harness, and systematic model- and system-level evaluation. Agents autonomously acquire evidence, construct and revise numerical forecasts, and select final predictions in a shared forecasting environment.
 
 **Model-level evaluation** is the primary focus: LLMs use the same forecasting harness and are evaluated on **forecast quality, process execution, behavioral trustworthiness, and resource efficiency**. **System-level evaluation** compares the predictive accuracy of forecasting systems on the same tasks.
 
@@ -24,8 +24,8 @@ CastWorld evaluates how LLM-driven agents acquire evidence, construct and revise
 <a id="one-environment-three-connected-pieces"></a>
 ### One Environment, Three Connected Pieces <img src="docs/assets/icons/orbit.svg" width="22" height="22" alt="" />
 
-- **Context-rich tasks.** Target histories, external variables, events, domain knowledge, and historical cases are organized under a unified context specification.
-- **A state-adaptive harness.** Acquisition, forecast, and execution state support evidence gathering, numerical revision, public checks, and final selection without prescribing one solution workflow.
+- **Context-rich datasets.** A construction pipeline enriches 25 datasets across eight domains with exogenous variables, events, domain knowledge, and historical cases, jointly assessing scientific validity and predictive utility.
+- **A standardized forecasting harness.** 49 core tools, domain-specific extensions, and a state-adaptive loop connect evidence gathering, forecast construction, revision, public checks, and final selection.
 - **Decision-centric evaluation.** Assess forecast quality, process execution, behavioral trustworthiness, and resource efficiency, alongside system-level comparisons of predictive accuracy.
 
 [Project homepage](https://castworld-bench.github.io/) · [Leaderboards](#leaderboards) · [Quick start](#quick-start) · [Dataset guide](docs/DATASETS.md) · [Evaluation guide](docs/EXPERIMENTS.md)
@@ -33,7 +33,7 @@ CastWorld evaluates how LLM-driven agents acquire evidence, construct and revise
 <a id="leaderboards"></a>
 ## Leaderboards <img src="docs/assets/icons/trophy.svg" width="22" height="22" alt="" />
 
-The paper reports results on a suite of 1,310 forecasting tasks and compares 15 LLMs on a common subset of 250. The A and B leaderboards use separately defined task sets. Both publish the inputs available at forecast time. A also publishes the target values for the forecast horizon; for B, only the organizers hold those values for scoring.
+The paper compares 23 forecasting methods with the CastWorld reference agent, powered by DeepSeek-V4-Flash, on 1,310 episodes across 25 datasets. Model-level evaluation compares 15 LLMs on a fixed subset of 250 episodes. The A and B leaderboards use separately defined episode sets. Both publish the inputs available at forecast time. A also publishes the target values for the forecast horizon; for B, only the organizers hold those values for scoring.
 
 | Cohort | Model | System | Ground truth |
 | --- | --- | --- | --- |
@@ -183,13 +183,23 @@ Within each leaderboard, Model and System use the same tasks: Model compares LLM
 
 [View the overview as a PDF](docs/assets/overview.pdf).
 
-The **dataset suite** pairs target histories and forecast specifications with external variables, event timelines, domain knowledge, and historical cases under explicit access permissions. The context specification describes modality, temporality, semantics, and availability as complementary attributes.
+The **dataset suite** pairs target histories and forecast specifications with exogenous variables, event timelines, domain knowledge, and historical cases under explicit access permissions. Exogenous variables and events characterize real-world conditions, while knowledge and cases describe system dynamics and past responses. Context curation jointly assesses scientific validity and predictive utility, alongside relevance, redundancy, and missingness. Each resource records its modality, temporal behavior, forecasting role, and availability.
 
-The **state-adaptive harness** lets evidence acquisition and forecasting inform each other: an intermediate forecast can motivate another query, and new evidence can guide a numerical revision. Shared acquisition, forecast, and execution state records what the agent has obtained, which versions it has created, execution feedback, and the remaining budget. Its 49 core tools support retrieval, analysis, forecast construction, and checking, alongside domain-specific diagnostic extensions. The paper groups these capabilities into four families: TimeSense (time-series diagnostics), TimeFeat (feature extraction), TimeZoo (forecasting models), and TimeKnowledge (domain knowledge and historical cases). See the [benchmark specification](docs/BENCHMARK.md#resources-and-operations) for the corresponding tool interfaces.
+The **state-adaptive harness** lets evidence acquisition and forecasting inform each other: an intermediate forecast can guide further investigation, and new evidence can inform revision and final selection. Shared state records acquired information, immutable forecast versions, execution feedback, and the remaining interaction budget. Tool use is organized along two orthogonal axes. **CastRetrieve, CastProfile, CastRelate, and CastPredict** cover evidence acquisition, descriptive analysis, context-target relationships, and forecast construction and revision. **WorldVariables, WorldEvents, WorldKnowledge, and WorldCases** identify the corresponding contextual resources. The 49 core tools and domain-specific extensions use a standardized interface; see the [benchmark specification](docs/BENCHMARK.md#resources-and-operations) for the released API names.
 
 **Decision-centric evaluation** links the execution trajectory to immutable forecast versions, separating numerical revision from final selection. Held-out targets and frozen scoring profiles are used offline. Model-level evaluation compares LLMs under the same harness; system-level evaluation compares predictive accuracy across forecasting systems.
 
 The eight application domains are energy, natural sciences, economics and finance, public services, retail, industrial operations, Web services, and environment. See the [dataset and field guide](docs/DATASETS.md) for all 25 datasets, field meanings, units, and released access permissions.
+
+### Findings from the paper
+
+The paper examines how agents translate contextual resources and tool capabilities into forecasts under a shared harness.
+
+- **Continued context acquisition.** Across 250 episodes per model, 12 of the 15 LLMs make information-tool calls after their first forecast in fewer than one quarter of episodes.
+- **Effective forecasting tool use.** Accuracy-matched trajectories reveal gaps in forecast checking and in aligning tool requests with declared information needs. Context and tool ablations establish the predictive value of the tested resources.
+- **Forecast self-evaluation and selection.** Most evaluated models submit a forecast below their best generated version under the offline forecast-quality score in some episodes.
+
+CastWorld provides a shared foundation for studying these capabilities and supports **Temporal World Model** research on context-aware prediction of system dynamics.
 
 <a id="quick-start"></a>
 ## Quick start <img src="docs/assets/icons/rocket.svg" width="22" height="22" alt="" />

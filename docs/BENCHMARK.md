@@ -6,7 +6,7 @@
 
 CastWorld evaluates LLM-driven agents performing context-aware time series forecasting. The LLM organizes information acquisition, analysis, forecast construction, revision, and final selection through a shared interface. Holding the harness and task resources fixed allows LLMs to be evaluated as forecasting agents under consistent conditions.
 
-The **context-rich dataset suite** supplies scenarios, accessible context, tools, and evaluation references. The **state-adaptive forecasting harness** instantiates episode contracts, executes actions, maintains shared state and immutable forecast versions, and records trajectories. Offline evaluation uses both the submitted forecast and that record. Model-level evaluation compares LLMs under the common harness and is the primary focus. Systems-level evaluation compares predictive accuracy across forecasting systems; controlled interventions examine budget, resource, and acquisition choices.
+The **context-rich dataset suite** supplies scenarios, accessible context, tools, and evaluation references. The **state-adaptive forecasting harness** instantiates episode contracts, executes actions, maintains shared state and immutable forecast versions, and records trajectories. Offline evaluation uses both the submitted forecast and that record. Model-level evaluation compares LLMs under the common harness and is the primary focus. System-level evaluation compares predictive accuracy across forecasting systems; controlled interventions examine budget, resource, and acquisition choices.
 
 ## Task inventory
 
@@ -60,7 +60,7 @@ Released source series and public A labels are included. B scoring reads an exte
 
 ## Resources and operations
 
-The paper groups forecasting capabilities into **TimeSense** for temporal diagnostics, **TimeFeat** for temporal feature extraction, **TimeZoo** for forecasting-model access, and **TimeKnowledge** for domain knowledge and historical cases. In the released registry, these capabilities use `feature.*`, `model.*`, `knowledge.*`, and `sample.*` interfaces. The four names describe functional families, not renamed API namespaces. The registry contains 49 core tool entries; domain-specific diagnostic extensions are registered separately. Chronos, TimesFM, Sundial, and Moirai are the four native forecasters.
+The paper organizes context-aware tool use along two orthogonal axes. **CastRetrieve**, **CastProfile**, **CastRelate**, and **CastPredict** cover evidence acquisition, descriptive analysis, context-target relationships, and forecast construction and revision. **WorldVariables**, **WorldEvents**, **WorldKnowledge**, and **WorldCases** correspond to exogenous variables, events, domain knowledge, and historical cases. These names define the context-capability classification; the released API retains its existing identifiers, including `feature.*`, `model.*`, `knowledge.*`, and `sample.*`. The registry contains 49 core tool entries, with domain-specific extensions registered separately. Chronos, TimesFM, Sundial, and Moirai are the four native forecasters.
 
 | Resource or operation | Role |
 | --- | --- |

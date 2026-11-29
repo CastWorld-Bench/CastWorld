@@ -799,6 +799,31 @@ tbody tr:last-child td {
   gap: 28px;
   margin: 28px 0 31px;
 }
+.paper-findings {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.paper-findings h3 {
+  font-size: 19px;
+  margin: 0 0 14px;
+}
+.paper-findings ul {
+  padding-left: 20px;
+  margin: 0;
+}
+.paper-findings li,
+.paper-findings p {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.paper-findings li + li {
+  margin-top: 9px;
+}
+.paper-findings strong {
+  color: var(--ink);
+}
 .state-grid article {
   padding: 20px 0 0;
   border-top: 3px solid #3983b3;

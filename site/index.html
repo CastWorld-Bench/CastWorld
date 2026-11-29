@@ -5,19 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="CastWorld: an agentic benchmark for context-aware time series forecasting. Explore system, model, public and hidden-ground-truth leaderboards."
+      content="CastWorld: multidimensional real-world context, a standardized forecasting harness, and systematic evaluation of time series forecasting agents."
     />
     <meta name="theme-color" content="#17654f" />
     <meta
       property="og:title"
-      content="CastWorld | Context-Aware Agentic Forecasting"
+      content="CastWorld: The World Behind the Numbers — Benchmarking Context-Aware Agentic Time Series Forecasting"
     />
     <meta
       property="og:description"
-      content="25 datasets. 8 domains. A state-adaptive forecasting environment and four-dimensional evaluation."
+      content="25 datasets. 8 domains. 49 core tools. Context-aware forecasting with a state-adaptive loop and four-dimensional evaluation."
     />
     <meta property="og:type" content="website" />
-    <title>CastWorld | Agentic Time Series Forecasting</title>
+    <title>CastWorld: The World Behind the Numbers — Benchmarking Context-Aware Agentic Time Series Forecasting</title>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
     <script defer src="assets/lucide.min.js"></script>
@@ -72,13 +72,13 @@
             <h1 id="project-title">Cast<span>World</span></h1>
           </div>
           <p class="project-subtitle">
-            Benchmarking Context-Aware Agentic<br class="desktop-break" />
-            Time Series Forecasting Beyond Predictive Accuracy
+            The World Behind the Numbers<br />
+            Benchmarking Context-Aware Agentic Time Series Forecasting
           </p>
           <p class="project-summary">
-            Evaluate how forecasting agents acquire evidence, construct and revise
-            numerical forecasts, select final predictions, and use resources
-            under shared task conditions.
+            A unified benchmark combining multidimensional real-world context,
+            a standardized forecasting harness, and systematic evaluation of
+            forecasting agents.
           </p>
           <div class="project-links">
             <a class="primary-link" href="#leaderboards"
@@ -173,12 +173,12 @@
               src="assets/overview.png"
               alt="CastWorld combines context-rich datasets, a state-adaptive forecasting harness and dual-level evaluation."
               width="2400"
-              height="1309"
+              height="1200"
               fetchpriority="high"
           /></a>
           <figcaption>
-            The CastWorld environment: context-rich tasks, a forecasting-native
-            harness, and decision-centric evaluation.
+            The CastWorld environment: context-rich datasets, a standardized
+            forecasting harness, and decision-centric evaluation.
           </figcaption>
         </figure>
         <div class="contribution-grid">
@@ -186,27 +186,47 @@
             <span class="section-index">01 / DATA</span>
             <h3>A world of forecasting contexts</h3>
             <p>
-              25 real-world datasets connect target histories with external
-              variables, events, domain knowledge, and historical cases.
+              25 real-world datasets combine exogenous variables, events, domain
+              knowledge, and historical cases, curated for scientific validity
+              and predictive utility.
             </p>
           </article>
           <article>
             <span class="section-index">02 / HARNESS</span>
             <h3>Evidence and forecasts co-evolve</h3>
             <p>
-              New evidence can guide a revision. An intermediate forecast can
-              reveal what to investigate next. The agent chooses how to proceed.
+              A standardized harness integrates 49 core tools and domain-specific
+              extensions. Intermediate forecasts guide investigation; new evidence
+              informs revision and final selection.
             </p>
           </article>
           <article>
             <span class="section-index">03 / EVALUATION</span>
             <h3>Follow decisions through to delivery</h3>
             <p>
-              Model-level evaluation is the primary focus, assessing decisions
-              under a common harness. Systems-level evaluation compares
-              predictive accuracy across methods.
+              Model-level evaluation assesses forecast quality, process execution,
+              behavioral trustworthiness, and resource efficiency. System-level
+              evaluation compares predictive accuracy across forecasting systems.
             </p>
           </article>
+        </div>
+        <div class="paper-findings">
+          <h3>Findings from the paper</h3>
+          <ul>
+            <li><strong>Continued context acquisition.</strong> Across 250 episodes
+              per model, 12 of the 15 LLMs make information-tool calls after their
+              first forecast in fewer than one quarter of episodes.</li>
+            <li><strong>Effective forecasting tool use.</strong> Accuracy-matched
+              trajectories reveal gaps in forecast checking and in aligning tool
+              requests with declared information needs. Context and tool ablations
+              establish the predictive value of the tested resources.</li>
+            <li><strong>Forecast self-evaluation and selection.</strong> Most
+              evaluated models submit a forecast below their best generated
+              version under the offline forecast-quality score in some episodes.</li>
+          </ul>
+          <p>CastWorld provides a shared foundation for studying these capabilities
+            and supports Temporal World Model research on context-aware prediction
+            of system dynamics.</p>
         </div>
       </section>
 
@@ -499,34 +519,36 @@
         </div>
         <div class="toolkit-grid">
           <article>
-            <i data-lucide="activity" aria-hidden="true"></i>
-            <h4>TimeSense</h4>
-            <p>Time series diagnostics.</p>
-            <span>Understand the current situation</span>
+            <i data-lucide="search" aria-hidden="true"></i>
+            <h4>CastRetrieve</h4>
+            <p>Evidence acquisition.</p>
+            <span>Retrieve relevant contextual resources</span>
           </article>
           <article>
             <i data-lucide="chart-no-axes-combined" aria-hidden="true"></i>
-            <h4>TimeFeat</h4>
-            <p>Statistical and temporal feature extraction.</p>
+            <h4>CastProfile</h4>
+            <p>Descriptive analysis.</p>
             <span>Quantify patterns and changes</span>
           </article>
           <article>
-            <i data-lucide="chart-spline" aria-hidden="true"></i>
-            <h4>TimeZoo</h4>
-            <p>Chronos, TimesFM, Sundial, and Moirai forecasts.</p>
-            <span>Form numerical candidates</span>
+            <i data-lucide="git-compare-arrows" aria-hidden="true"></i>
+            <h4>CastRelate</h4>
+            <p>Context-target relationships.</p>
+            <span>Relate evidence to target behavior</span>
           </article>
           <article>
-            <i data-lucide="library-big" aria-hidden="true"></i>
-            <h4>TimeKnowledge</h4>
-            <p>Domain knowledge and historical analogue cases.</p>
-            <span>Ground a forecasting judgment</span>
+            <i data-lucide="chart-spline" aria-hidden="true"></i>
+            <h4>CastPredict</h4>
+            <p>Forecast construction and revision.</p>
+            <span>Construct and refine numerical forecasts</span>
           </article>
         </div>
         <p class="toolkit-note">
-          The registry provides 49 core tool entries, plus domain-specific
-          diagnostics. Shared forecast operations support construction, fusion,
-          revision, checks, and final submission.
+          Tool use follows two orthogonal axes. These four capabilities operate
+          on WorldVariables, WorldEvents, WorldKnowledge, and WorldCases,
+          representing exogenous variables, events, domain knowledge, and historical
+          cases. Domain-specific extensions add specialized diagnostics through the
+          shared interface.
         </p>
       </section>
 
@@ -562,6 +584,8 @@
               ><img
                 src="assets/data-profiles.png"
                 alt="Published CastWorld temporal and contextual dataset profiles across eight application domains."
+              width="2400"
+              height="1028"
                 loading="lazy"
             /></a>
             <figcaption>
@@ -571,10 +595,12 @@
           <div class="context-specification">
             <h3>A common context specification</h3>
             <p>
-              Modality, temporality, semantics, and availability describe
-              complementary attributes of context. Task packages organize
-              numerical covariates, event timelines, text knowledge, and
-              historical cases, with explicit field and time permissions.
+              Exogenous variables and events characterize real-world conditions;
+              domain knowledge and historical cases describe system dynamics and
+              past responses. Curation jointly assesses scientific validity and
+              predictive utility, alongside relevance, redundancy, and missingness.
+              Resources record their modality, temporal behavior, forecasting role,
+              and availability under explicit field and time permissions.
             </p>
           </div>
           <div

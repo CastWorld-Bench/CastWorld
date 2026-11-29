@@ -10,6 +10,7 @@ on:
       - 'docs/data/dataset_inventory.csv'
       - 'docs/assets/**'
       - 'README.md'
+      - 'README.zh-CN.md'
       - '.github/workflows/site-checks.yml'
   workflow_dispatch:
 

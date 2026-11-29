@@ -70,6 +70,13 @@ class ProjectSiteTests(unittest.TestCase):
         js = (ROOT / 'site/app.js').read_text(encoding='utf-8')
         self.assertIn('new Blob(', js)
 
+    def test_readme_languages_share_board_rows(self):
+        english = (ROOT / 'README.md').read_text(encoding='utf-8')
+        chinese = (ROOT / 'README.zh-CN.md').read_text(encoding='utf-8')
+        for name in ('A_MODEL_TABLE', 'A_SYSTEM_TABLE', 'B_MODEL_TABLE', 'B_SYSTEM_TABLE'):
+            self.assertEqual(BUILDER.readme_table(english, name)[1],
+                             BUILDER.readme_table(chinese, name)[1], name)
+
     def test_data_and_images_match(self):
         datasets = json.loads((ROOT / "site/data/datasets.json").read_text(encoding="utf-8"))
         self.assertEqual(len(datasets), 25)
@@ -102,8 +109,14 @@ class ProjectSiteTests(unittest.TestCase):
         html = (ROOT / "site/index.html").read_text(encoding="utf-8")
         for section in ("overview", "framework", "datasets"):
             self.assertIn('id="'+section+'"', html)
-        for family in ("TimeSense", "TimeFeat", "TimeZoo", "TimeKnowledge"):
+        for family in ("CastRetrieve", "CastProfile", "CastRelate", "CastPredict",
+                       "WorldVariables", "WorldEvents", "WorldKnowledge", "WorldCases"):
             self.assertIn(family, html)
+        self.assertIn('Findings from the paper', html)
+        self.assertIn('Temporal World Model', html)
+        self.assertIn('The World Behind the Numbers', html)
+        for retired in ('TimeSense', 'TimeFeat', 'TimeZoo', 'TimeKnowledge', 'Beyond Predictive Accuracy'):
+            self.assertNotIn(retired, html)
 
     def test_generated_files_current(self):
         for path, expected in BUILDER.outputs().items():
@@ -134,13 +147,15 @@ class ProjectSiteTests(unittest.TestCase):
             self.assertEqual({path.name for path in (target / "data").iterdir()}, {'datasets.json'})
             self.assertIn('data-view="leaderboard"', (target / "index.html").read_text(encoding="utf-8"))
             self.assertNotIn('data-view="project"', (target / "index.html").read_text(encoding="utf-8"))
+            self.assertIn('<title>CastWorld Leaderboard | A / B</title>',
+                          (target / 'index.html').read_text(encoding='utf-8'))
             with self.assertRaises(ValueError):
                 BUILDER.export_hf(target)
 
     def test_all_static_copy_has_chinese_translation(self):
         script = (ROOT / 'site/i18n.js').read_text(encoding='utf-8')
         translations = json.loads(re.search(r'const translations = (\{.*?\n  \});', script, re.S)[1])
-        names = {'CastWorld', 'Cast', 'World', 'TimeSense', 'TimeFeat', 'TimeZoo', 'TimeKnowledge',
+        names = {'CastWorld', 'Cast', 'World', 'CastRetrieve', 'CastProfile', 'CastRelate', 'CastPredict',
                  'GitHub', 'MASE', 'RMSSE', '中文'}
         names.update(row['model'] for board in self.boards.values() for row in board['rows'])
         missing = []
