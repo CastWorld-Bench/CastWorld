@@ -40,7 +40,7 @@ CastWorld 以**模型级评测**为主：不同模型使用同一套预测框架
 | **A 榜 / 公开（300 个任务）** | [15 个模型，待评测](#a-model) | [24 种方法，待评测](#a-system) | 公开 |
 | **B 榜 / 隐藏（100 个任务）** | [15 个模型，待评测](#b-model) | [24 种方法，待评测](#b-system) | 仅由组织方持有 |
 
-**A、B 两榜均覆盖 25 个数据集：CastWorld-A 包含 300 个预测任务，CastWorld-B 包含 100 个。** 在[项目主页](https://castworld-bench.github.io/#leaderboards)先选择 A 榜或 B 榜，再选择模型级（Model）或系统级（System）。四张榜单均待独立评测。表格中的短横线表示尚无结果，不代表得分为零；导出为 CSV 时，相应单元格保留为空。主页页首可切换中英文，并会记住语言偏好。
+可在[项目主页](https://castworld-bench.github.io/#leaderboards)查看 A/B 的模型级与系统级榜单。评测结果**即将发布（Coming soon）**。表格中的短横线表示结果待发布。
 
 <a id="a-model"></a>
 <details>
@@ -172,9 +172,9 @@ CastWorld 以**模型级评测**为主：不同模型使用同一套预测框架
 
 </details>
 
-各榜单的评测范围见[排行榜指南](docs/LEADERBOARDS.md)；A/B 榜单的托管和提交流程见 [Hugging Face 配置指南](docs/HUGGINGFACE.md)。
+评测范围与指标见[排行榜指南](docs/LEADERBOARDS.md)；数值序列与情境任务包的读取方式见 [A/B 数据使用说明](docs/AB_DATA.md)。
 
-A/B 榜的数值数据沿用 GIFT-Eval 的 Hugging Face 数据集目录结构，配有兼容 GluonTS 的数据加载器。访问方式见 [A/B 数据使用说明](docs/AB_DATA.md)；配套的智能体任务包提供情境信息、知识和工具。
+**Hugging Face 排行榜：Coming soon。**
 
 在同一榜内，模型级和系统级评测使用同一组任务：前者比较共享框架下的不同大语言模型，后者比较端到端的预测方法。
 
@@ -246,7 +246,7 @@ python tools/reproduce.py run --cohort A --provider examples/portable_deepseek.j
 python tools/reproduce.py score --out runs/deepseek_A
 ```
 
-`--allow-api` 允许程序调用配置的服务生成预测，费用由服务商单独结算。若只评测 NYC-311 的全部任务，可添加 `--dataset NYC-311` 并使用单独的输出目录。使用 `--limit 1` 运行单任务启动检查时，也必须使用**独立的输出目录**；该结果不能作为完整任务集评分。运行 B 榜推理时，使用 `--cohort B` 并另设输出目录。B 榜推理不需要真值；只有组织方离线评分时，才需通过 `--labels-root` 指定单独保存的真值目录。框架不会将这些标签传给智能体。
+`--allow-api` 允许程序调用配置的服务生成预测，费用由服务商单独结算。若只评测 NYC-311 的全部任务，可添加 `--dataset NYC-311` 并使用单独的输出目录。使用 `--limit 1` 运行单任务启动检查时，也必须使用**独立的输出目录**；该结果不能作为完整任务集评分。运行 B 榜推理时，使用 `--cohort B` 并另设输出目录。B 榜预测由组织方使用单独保存的真值评分，这些标签不会提供给智能体。
 
 断点续跑时，重新执行原样不变的 `run` 命令。只有在同一次评测因基础设施故障而中断时才加上 `--retry-failed`，以保留原有状态、预算和调用回执。已结束的任务（包括未能交付最终预测的任务）会保留，不会重跑。遇到意外的本地故障需先排查；更改配置、凭据或并发参数时，必须使用新的输出目录。只有所选数据集对应的任务全部结束后，才能运行 `score`。分步操作、输出文件和故障排查见[使用指南](docs/GETTING_STARTED.md)。
 
@@ -263,7 +263,7 @@ python tools/reproduce.py score --out runs/deepseek_A
 | [实验指南](docs/EXPERIMENTS.md) | 如何开展新评测、控制实验条件并管理本地输出 |
 | [发布清单](release/manifest.json) | 压缩包及包内文件的哈希值、解压后生成的文件清单 |
 
-运行时沿用内部包名 `castbench`，因此示例命令使用 `castbench.cli`。当前基准使用已固定版本的 25 个数据集。
+Python 包名为 `castbench`，命令行接口为 `castbench.cli`。当前基准使用已固定版本的 25 个数据集。
 
 无需调用模型，即可运行以下命令核对公开压缩包的内容范围、任务输入的标识和运行时文件：
 

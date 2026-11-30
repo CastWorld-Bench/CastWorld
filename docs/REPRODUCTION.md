@@ -22,7 +22,7 @@ Preparation verifies every archive and member before extraction and refuses to o
 | Materialized path | Contents |
 | --- | --- |
 | `datasets/<dataset>` | Released source CSV and field report |
-| `benchmark_data/datasets/<dataset>` | GIFT-Eval-style numerical series, chronological splits and field permissions |
+| `benchmark_data/datasets/<dataset>` | Numerical series, chronological splits, and field permissions |
 | `benchmark_data/packs/A/<dataset>` | A task inputs, domain knowledge, tools, and training cases |
 | `benchmark_data/packs/B/<dataset>` | B task inputs, without B labels |
 | `benchmark_data/test_inputs/{A,B}` | Numerical model inputs |
@@ -37,9 +37,9 @@ The public-boundary verifier checks B target timestamps against released source 
 
 ## Native Tools
 
-The new 400-task release currently includes 500 exact cached candidates out of 1,600 required. The input-only audits above can pass without complete candidate coverage; they must not be reported as full cache audits. Complete cache-only evaluation is not ready until the remaining 1,100 candidates are generated. A cache-only run checks selected candidates before starting LLM requests. Alternatively, use the existing live mode with your four deployed models.
+The 400-episode release includes 500 of the 1,600 required cached native forecasts. For complete evaluation, use live inference with the four deployed models or supply the remaining matching cache entries. The `--no-cache` audits above verify inputs only; cache-only runs verify selected candidates before starting LLM requests.
 
-Resource anchors retain their existing measured validation references. The copied profiles declare the new training-source bindings and A/B task policies before any new evaluation; no test outcomes are used to recalibrate anchors.
+Resource anchors use fixed validation measurements. Profiles specify training-source bindings and A/B task policies before evaluation; test outcomes are not used to recalibrate anchors.
 
 Cache-only mode is the default. Profile paths are immutable cache identifiers and do not need to exist locally. A missing cache entry fails rather than silently replacing the candidate.
 
@@ -53,4 +53,4 @@ Use Python 3.11 or 3.12 and install with `python -m pip install -c requirements-
 
 The [usage guide](GETTING_STARTED.md) covers provider profiles, explicit API opt-in, startup probes, complete A/B runs, retries and outputs. Repeat the unchanged command to resume. Changed releases, providers, credentials, model profiles or deployment settings require a new output directory.
 
-`score` requires complete selected dataset cohorts and measured resource receipts. A scores from public labels. Organizers score B using `--labels-root /private/evaluation/B`; these labels are not loaded by the online agent. New predictions, traces and scores stay in local run directories and are not published automatically.
+`score` requires complete selected dataset cohorts and measured resource receipts. A can be scored locally using public labels; B scoring uses organizer-held labels that are unavailable to the online agent. New predictions, traces, and scores stay in local run directories.

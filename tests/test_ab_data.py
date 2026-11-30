@@ -1,4 +1,4 @@
-"""Small round-trip checks for the optional GIFT-Eval-style data adapter."""
+"""Round-trip checks for the optional CastWorld numerical data adapter."""
 
 import importlib.util
 import json

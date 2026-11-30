@@ -1,6 +1,6 @@
 # Running New Evaluations
 
-The public package provides task data, the interaction environment, tools, and scoring. A/B leaderboards are maintained in the [README](../README.md#leaderboards) and project homepage. Researcher experiment records and human-review materials are not included.
+The public package provides task data, the interaction environment, tools, and scoring. See the [leaderboard guide](LEADERBOARDS.md) for A/B evaluation scope and result availability.
 
 ## Standard Evaluation
 
@@ -8,9 +8,9 @@ The public package provides task data, the interaction environment, tools, and s
 2. Run `python tools/reproduce.py audit --cohort A --no-cache` or `--cohort B --no-cache` for input checks. Omit `--no-cache` only when verifying complete candidate coverage.
 3. Configure a Chat Completions provider using `examples/portable_deepseek.json` and its named API-key environment variable.
 4. Run the [documented evaluation command](GETTING_STARTED.md) with a new output directory.
-5. Score the completed cohort with `python tools/reproduce.py score --out runs/your_run`.
+5. Score the completed A cohort with `python tools/reproduce.py score --out runs/your_run`.
 
-A scores locally using public labels. B runs without labels; its organizer-side scoring requires `--labels-root /private/evaluation/B`.
+A can be scored locally using public labels. B inference uses public inputs; B scoring uses organizer-held labels.
 
 Use `--dataset DATASET_ID` for complete dataset subsets. A startup probe with `--limit 1` needs a separate output directory and is not a complete benchmark result. Do not silently discard failed samples when aggregating.
 
@@ -28,4 +28,4 @@ Repeat the same command to resume. `--retry-failed` continues infrastructure-int
 
 ## Native Forecasting Tools
 
-The default mode uses the public Chronos, TimesFM, Sundial, and Moirai candidate cache, currently covering 500 of 1,600 candidates. Complete cache-only evaluation is not ready; a selected missing candidate stops generation before any LLM request. `--native-mode live --model-profiles /absolute/path/models.json` uses your own four local deployments. This changes the deployment condition and must be recorded with the new run. See [native-tool setup](REPRODUCTION.md#native-tools).
+The default mode uses the public Chronos, TimesFM, Sundial, and Moirai candidate cache, covering 500 of 1,600 candidates. A missing selected candidate stops generation before any LLM request. For complete evaluation, use live inference or supply the remaining matching cache entries. `--native-mode live --model-profiles /absolute/path/models.json` uses your own four local deployments. Record this deployment condition with the new run. See [native-tool setup](REPRODUCTION.md#native-tools).

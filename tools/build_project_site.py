@@ -150,7 +150,7 @@ def export_hf(destination):
     (destination/'index.html').write_bytes(html.encode())
     (destination/'data').mkdir()
     (destination/'data/datasets.json').write_bytes(json_bytes(datasets))
-    (destination/'README.md').write_bytes(b'---\ntitle: CastWorld Leaderboard\nsdk: static\napp_file: index.html\npinned: false\n---\n\n# CastWorld A/B Leaderboard\n\nUpload this folder to a Static HTML Space. Display summaries are embedded in the page. No experiment records or private labels are included.\n')
+    (destination/'README.md').write_bytes(b'---\ntitle: CastWorld Leaderboard\nsdk: static\napp_file: index.html\npinned: false\n---\n\n# CastWorld A/B Leaderboard\n\nModel- and system-level evaluation of context-aware time series forecasting agents.\n\n[Project homepage](https://castworld-bench.github.io/) | [Code and data](https://github.com/CastWorld-Bench/CastWorld) | [Leaderboard guide](https://github.com/CastWorld-Bench/CastWorld/blob/main/docs/LEADERBOARDS.md)\n')
 
 
 def main():

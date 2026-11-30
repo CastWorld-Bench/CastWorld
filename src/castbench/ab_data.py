@@ -1,4 +1,4 @@
-"""GIFT-Eval-style access to the fixed CastWorld A/B task release.
+"""Numerical data access for the fixed CastWorld A/B task release.
 
 Numerical series use Hugging Face save_to_disk and GluonTS DataEntry fields.
 The existing CastWorld task packs remain the source of agent context and tools.

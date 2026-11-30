@@ -1,6 +1,6 @@
 # A/B Data Access
 
-CastWorld-A contains 300 forecasting episodes and CastWorld-B contains 100, both spanning 25 datasets. Each board supports systems-level predictive evaluation and model-level evaluation in the common harness. The numerical release follows the organization used by [GIFT-Eval](https://github.com/SalesforceAIResearch/gift-eval): one Hugging Face `save_to_disk` directory per dataset, a `Dataset` loader exposing training, validation, and test data, and per-model `all_results.csv` / `config.json` result files.
+CastWorld-A contains 300 forecasting episodes and CastWorld-B contains 100, both spanning 25 datasets. Each board supports system-level predictive evaluation and model-level evaluation in the common harness. The numerical data are stored in one directory per dataset using the Hugging Face `datasets` library's `save_to_disk` format. The `Dataset` loader provides training, validation, and fixed evaluation inputs, alongside access to CastWorld's contextual task bundles.
 
 ## Files
 
@@ -31,16 +31,16 @@ benchmark_data/
 
 Dataset directories contain a regular numerical series with the standard `item_id`, `start`, `freq`, and `target` fields. `past_feat_dynamic_real` contains historical numerical covariates; `feat_dynamic_real` contains declared known-future numerical covariates. `features.json` lists their names in array order. Existing CSV files and field dictionaries are retained. Missing observation slots in the full source series are represented by NaN, without interpolation; no observed value is replaced. The 400 fixed evaluation windows have regular timelines. Month-start observations use the GluonTS monthly Period frequency `M`; their actual timestamps remain unchanged in the task packs.
 
-`test_inputs` contains one record per fixed forecasting episode. Its target contains history only. Future numerical covariates follow the original visibility masks. Non-numerical context, events, knowledge, historical cases, and tool definitions are accessed through the existing `packs` directories rather than converted into new numerical features. The A labels are public. B labels are stored separately in `CastWorld_AB_private/test_labels/B/` and are not part of the public upload.
+`test_inputs` contains one record per fixed forecasting episode. Its target contains history only. Future numerical covariates follow the original visibility masks. Non-numerical context, events, knowledge, historical cases, and tool definitions are accessed through the `packs` directories. A labels are public; B labels are held by the organizers and are not included in the public release.
 
-The package includes native forecasting candidates for these fixed episodes, along with the common reference resource profiles and board-specific policy bindings. Native model weights are not included. Changing the input windows requires new candidates for the changed inputs.
+The package includes cached native forecasts, reference resource profiles, and board-specific policy bindings. See [native-tool setup](REPRODUCTION.md#native-tools) for cache coverage and live inference. Native model weights are obtained separately. Changing the input windows requires new candidates for the changed inputs.
 
 ## Loading
 
 Run `python tools/reproduce.py prepare` to materialize all 25 dataset directories. Install this repository's optional data dependencies for the numerical adapter:
 
 ```bash
-python -m pip install -e '.[data]'
+python -m pip install -c requirements-reproduce.txt -e ".[data]"
 export CASTWORLD_DATA=/path/to/CastWorld/benchmark_data
 ```
 
@@ -55,23 +55,12 @@ for model_input, future_label in test:
     pass
 ```
 
-The loader is maintained once in `src/castbench/ab_data.py`. `training_dataset` is the training prefix; `validation_dataset` is the prefix through the validation endpoint, as in GIFT-Eval's cumulative context interface. The existing chronological split endpoints are retained. The numerical adapter does not resample the evaluation cohort or change its history/horizon lengths. Values remain float64 during loading.
+`training_dataset` is the training prefix; `validation_dataset` is the prefix through the validation endpoint. The loader preserves the chronological split endpoints, fixed episode IDs, history and horizon lengths, and float64 values. Its implementation is in `src/castbench/ab_data.py`.
 
 Covariate channels use the same named order in the source series and A/B inputs. The loader rejects conflicting channel-order metadata; the public-data verifier checks channel values and masks against the Agent task bundles.
 
-For B inference, use `Dataset(name, board="B").test_inputs`. Organizer-side evaluation can supply `private_path="/path/to/CastWorld_AB_private"` to obtain B `test_data`. An Agent run uses `dataset.task_bundles()`, which returns the original validated CastWorld bundles and registries with the same episode IDs.
+For B inference, use `Dataset(name, board="B").test_inputs`. Agent runs use `dataset.task_bundles()`, which returns the validated CastWorld bundles and registries with the same episode IDs. B scoring uses organizer-held labels.
 
 ## Results
 
-The portable scorer writes a local `scores.json` containing per-episode scores and the dataset-macro summary. Organizer leaderboard ingestion can map approved aggregates to the following GIFT-Eval-style layout; these files are not pre-existing experiment exports in this repository.
-
-```text
-results/<model>/A/all_results.csv
-results/<model>/A/config.json
-results/<model>/B/all_results.csv
-results/<model>/B/config.json
-```
-
-Each CSV has one row per dataset configuration, named `<dataset>/<frequency>/<A-or-B>`, with `model`, `domain`, `num_variates`, and `eval_metrics/...` columns. The metrics remain CastWorld's MASE, RMSSE, four dimension scores, and TotalScore; this packaging convention does not replace them with GIFT-Eval's probabilistic objectives. Per-episode forecasts, complete traces, and measurement receipts are retained by the existing execution/scoring workflow. Only completed and verified cohort results are published to a leaderboard.
-
-The reference layout was checked against GIFT-Eval commit `82f89c3a2de1e7cd98e35dbcb6917cb4ebb6fd18`, its `src/gift_eval/data.py`, and its documented result submission format. This is CastWorld data using those standard interfaces, not a submission of CastWorld scores to the GIFT-Eval leaderboard.
+The portable scorer writes `scores.json` in the run directory, containing per-episode scores and dataset-macro summaries. Metrics include MASE, RMSSE, the four dimension scores, and TotalScore. Forecast versions, interaction traces, and resource receipts are retained with the run. See [Getting Started](GETTING_STARTED.md#9-find-and-interpret-the-outputs) for the output structure and [Leaderboards](LEADERBOARDS.md) for publication status.

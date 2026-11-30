@@ -77,6 +77,21 @@ class ProjectSiteTests(unittest.TestCase):
             self.assertEqual(BUILDER.readme_table(english, name)[1],
                              BUILDER.readme_table(chinese, name)[1], name)
 
+    def test_public_guides_exclude_hosting_operations(self):
+        self.assertFalse((ROOT / 'docs/HUGGINGFACE.md').exists())
+        paths = [ROOT / 'README.md', ROOT / 'README.zh-CN.md', *sorted((ROOT / 'docs').glob('*.md'))]
+        for path in paths:
+            with self.subTest(path=str(path)):
+                text = path.read_text(encoding='utf-8')
+                for retired in ('HUGGINGFACE.md', 'hf auth login', 'Maintain the project views',
+                                '--labels-root /private/evaluation/B'):
+                    self.assertNotIn(retired, text)
+
+    def test_unreleased_hosting_has_no_active_link(self):
+        html = (ROOT / 'site/index.html').read_text(encoding='utf-8')
+        self.assertIn('<p class="table-note">Hugging Face leaderboard: Coming soon.</p>', html)
+        self.assertNotRegex(html, r'href=[\"\']https://huggingface\.co/spaces/')
+
     def test_data_and_images_match(self):
         datasets = json.loads((ROOT / "site/data/datasets.json").read_text(encoding="utf-8"))
         self.assertEqual(len(datasets), 25)
@@ -149,6 +164,9 @@ class ProjectSiteTests(unittest.TestCase):
             self.assertNotIn('data-view="project"', (target / "index.html").read_text(encoding="utf-8"))
             self.assertIn('<title>CastWorld Leaderboard | A / B</title>',
                           (target / 'index.html').read_text(encoding='utf-8'))
+            readme = (target / 'README.md').read_text(encoding='utf-8')
+            self.assertNotIn('Upload this folder', readme)
+            self.assertIn('[Code and data]', readme)
             with self.assertRaises(ValueError):
                 BUILDER.export_hf(target)
 

@@ -40,7 +40,7 @@ The paper compares 23 forecasting methods with the CastWorld reference agent, po
 | **A / Public - 300 episodes** | [15 models; pending](#a-model) | [24 methods; pending](#a-system) | Public |
 | **B / Hidden - 100 episodes** | [15 models; pending](#b-model) | [24 methods; pending](#b-system) | Organizer-held |
 
-**CastWorld-A contains 300 episodes; CastWorld-B contains 100 episodes across the 25-dataset suite.** Select a cohort first, then Model or System on the [project homepage](https://castworld-bench.github.io/#leaderboards). All four boards await independent evaluation. A dash denotes a pending result, not a zero score. CSV exports preserve empty pending cells. The homepage supports English and Chinese with a persistent header switch.
+Explore the A/B Model and System boards on the [project homepage](https://castworld-bench.github.io/#leaderboards). Results: **Coming soon.** A dash denotes a pending result.
 
 <a id="a-model"></a>
 <details>
@@ -172,9 +172,9 @@ Awaiting evaluation. System-level evaluation compares 24 forecasting methods usi
 
 </details>
 
-See the [board guide](docs/LEADERBOARDS.md) for their scope and the [Hugging Face setup guide](docs/HUGGINGFACE.md) for A/B hosting and submission operations.
+See the [leaderboard guide](docs/LEADERBOARDS.md) for evaluation scope and metrics, and [A/B data access](docs/AB_DATA.md) for loading numerical series and contextual task bundles.
 
-A/B numerical data use GIFT-Eval-style Hugging Face dataset directories and a GluonTS-compatible loader. See [A/B data access](docs/AB_DATA.md); existing Agent task packs supply context, knowledge, and tools.
+**Hugging Face leaderboard: Coming soon.**
 
 Within each leaderboard, Model and System use the same tasks: Model compares LLMs in a shared harness, while System compares end-to-end forecasting methods.
 
@@ -246,7 +246,7 @@ python tools/reproduce.py run --cohort A --provider examples/portable_deepseek.j
 python tools/reproduce.py score --out runs/deepseek_A
 ```
 
-`--allow-api` enables generation against the configured service; provider billing remains external. To evaluate all tasks for just one dataset, add `--dataset NYC-311` and use a separate output directory. A one-episode `--limit 1` startup probe needs its **own** directory and cannot be scored as a complete cohort. Use `--cohort B` with a separate output directory for B inference. Organizer-side B scoring additionally requires an external `--labels-root`; labels are never supplied to the agent.
+`--allow-api` enables generation against the configured service; provider billing remains external. To evaluate all tasks for just one dataset, add `--dataset NYC-311` and use a separate output directory. A one-episode `--limit 1` startup probe needs its **own** directory and cannot be scored as a complete cohort. Use `--cohort B` with a separate output directory for B inference. B forecasts are scored using organizer-held labels, which are never supplied to the agent.
 
 Repeat the unchanged `run` command to resume; add `--retry-failed` only to recover infrastructure interruptions in the same logical run, preserving its state, budget and receipts. Finished episodes, including failed deliveries, are retained rather than rerun. Unexpected local failures require review. Changes to configuration, credentials, or concurrency require a new output directory. `score` requires finished selected dataset cohorts. The [usage guide](docs/GETTING_STARTED.md) covers each step, outputs, and troubleshooting.
 
@@ -263,7 +263,7 @@ Repeat the unchanged `run` command to resume; add `--retry-failed` only to recov
 | [Experiment guide](docs/EXPERIMENTS.md) | New evaluations, controlled conditions, and local output handling |
 | [Release manifest](release/manifest.json) | Archive/member hashes and materialized file inventory |
 
-The runtime retains the internal name `castbench`, so examples use `castbench.cli`. The active benchmark is the frozen 25-dataset suite.
+The Python package is `castbench`; its command-line interface is `castbench.cli`. The active benchmark is the frozen 25-dataset suite.
 
 To verify public archive scope, input identities, and runtime files without contacting a model, run:
 

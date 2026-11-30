@@ -2,7 +2,7 @@
 
 This guide covers the portable CastWorld runtime and public A/B evaluations. A contains 300 episodes and B contains 100, both spanning 25 datasets. Both support Model and System evaluation. A includes public labels; B supplies model-visible inputs only.
 
-Download or clone this repository and open a terminal in its root directory, containing `pyproject.toml`, `tools/`, and `release/`. Use a complete checkout with the release assets. The commands below describe the supported workflow; they do not assert that a particular provider or local environment has already passed it.
+Download or clone this repository and open a terminal in its root directory, containing `pyproject.toml`, `tools/`, and `release/`. Use a complete checkout with the release assets.
 
 ## 1. Create the runtime environment
 
@@ -42,11 +42,11 @@ python tools/reproduce.py audit --cohort A --no-cache
 python tools/reproduce.py audit --cohort B --no-cache
 ```
 
-`prepare` verifies and extracts the ZIP assets already stored under `release/assets`. It checks archive and member hashes, preserves admitted packaging exceptions, and refuses to overwrite an existing modified input. It does not download datasets or call an LLM. Allow space for the extracted inputs, the Python environment, and later run logs.
+`prepare` verifies and extracts the ZIP assets stored under `release/assets`. It checks archive and member hashes and refuses to overwrite an existing modified input. It does not download datasets or call an LLM. Allow space for the extracted inputs, the Python environment, and later run logs.
 
-Each audit checks 25 datasets, episode identities, public bundles, policy/profile bindings, and four cached native candidates per episode. A additionally checks its public label timelines; B auditing never opens private labels. Reports are written under `.reproduction`. Run `python tools/verify_public_data.py` to check that public source series, histories, cases, and A labels do not expose B target timestamps. These checks make no LLM calls or fresh native-model inferences.
+Each input audit checks 25 datasets, episode identities, public bundles, and policy/profile bindings. A additionally checks its public label timelines; B auditing never opens private labels. Reports are written under `.reproduction`. Run `python tools/verify_public_data.py` to check that public source series, histories, cases, and A labels do not expose B target timestamps. These checks make no LLM calls or fresh native-model inferences.
 
-The `--no-cache` flag above omits candidate-cache verification. The expanded release currently contains 500 of 1,600 required native candidates, so complete cache-only evaluation is not ready. Do not describe these input-only checks as complete input-and-candidate audits. The run examples below use live native inference: first configure four local models and replace `/absolute/path/models.json` with your deployment profile. With complete matching caches, omit the two live-mode arguments. Cache-only runs stop before any LLM request if a selected candidate is missing. Keep the prepared relative directory structure intact; copied episode JSON files alone are insufficient for all dependencies.
+The `--no-cache` flag omits verification of the four native candidates per episode. The release contains 500 of 1,600 required candidates. The run examples below use live native inference: configure four local models and replace `/absolute/path/models.json` with your deployment profile. With complete matching caches, omit the two live-mode arguments. Cache-only runs stop before any LLM request if a selected candidate is missing. Keep the prepared relative directory structure intact to preserve resource dependencies.
 
 ## 3. Run an offline smoke test
 
@@ -119,11 +119,10 @@ python tools/reproduce.py run --cohort A --provider examples/portable_deepseek.j
 python tools/reproduce.py score --out runs/deepseek_A
 ```
 
-For all 100 B episodes, run inference without labels. Only organizers run the subsequent scoring command with their private label directory:
+For all 100 B episodes, run inference without labels. B scoring uses organizer-held labels.
 
 ```bash
 python tools/reproduce.py run --cohort B --provider examples/portable_deepseek.json --out runs/deepseek_B --deployment "DESCRIBE_YOUR_DEPLOYMENT" --workers 20 --active-requests 20 --rpm 12 --native-mode live --model-profiles /absolute/path/models.json --allow-api
-python tools/reproduce.py score --out runs/deepseek_B --labels-root /private/evaluation/B
 ```
 
 `--workers` controls concurrent episodes, `--active-requests` bounds active LLM requests, and `--rpm` paces request starts. Rounds within an episode remain sequential. The request gate is shared within one portable process, not across separate processes. Choose these settings for the deployment before starting a run.
@@ -162,7 +161,7 @@ RUN_DIRECTORY/
 
 `run_manifest.json` records the fixed run identity. `progress.json` summarizes processed and valid episodes. Each attempt row records its outcome; a failed attempt may lack a completed trace. `trace_a1.json` contains the exported interaction record when execution and export complete. `complete.json` points to a legal delivery. Later attempts receive new numbers.
 
-Separate scoring writes per-episode scores and the dataset-macro summary to `scores.json`. Efficiency uses complete dataset-cohort resource means and the frozen validation anchors. Preserve traces, original attempts, provider configuration, and actual resource receipts with any reported results. Review raw traces and deployment descriptions before sharing them in an anonymous package.
+Separate scoring writes per-episode scores and the dataset-macro summary to `scores.json`. Efficiency uses complete dataset-cohort resource means and the frozen validation anchors. Preserve traces, original attempts, provider configuration, and actual resource receipts with any reported results.
 
 ## 10. New conditions and live native inference
 
