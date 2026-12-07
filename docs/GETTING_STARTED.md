@@ -38,15 +38,15 @@ Original tables can be read directly from `raw_data/csv/<dataset>/data.csv` or `
 
 ```bash
 python tools/reproduce.py prepare
-python tools/reproduce.py audit --cohort A --no-cache
-python tools/reproduce.py audit --cohort B --no-cache
+python tools/reproduce.py audit --cohort A
+python tools/reproduce.py audit --cohort B
 ```
 
 `prepare` verifies and extracts the ZIP assets stored under `release/assets`. It checks archive and member hashes and refuses to overwrite an existing modified input. It does not download datasets or call an LLM. Allow space for the extracted inputs, the Python environment, and later run logs.
 
 Each input audit checks 25 datasets, episode identities, public bundles, and policy/profile bindings. A additionally checks its public label timelines; B auditing never opens private labels. Reports are written under `.reproduction`. Run `python tools/verify_public_data.py` to check that public source series, histories, cases, and A labels do not expose B target timestamps. These checks make no LLM calls or fresh native-model inferences.
 
-The `--no-cache` flag omits verification of the four native candidates per episode. The release contains 500 of 1,600 required candidates. The run examples below use live native inference: configure four local models and replace `/absolute/path/models.json` with your deployment profile. With complete matching caches, omit the two live-mode arguments. Cache-only runs stop before any LLM request if a selected candidate is missing. Keep the prepared relative directory structure intact to preserve resource dependencies.
+The audits verify all 1,600 native candidates. Use `--no-cache` for an input-only audit. The run examples below use the included forecasts and require no local forecasting-model deployments.
 
 ## 3. Run an offline smoke test
 
@@ -88,19 +88,19 @@ Replace `DESCRIBE_YOUR_DEPLOYMENT` below with the actual host/service and execut
 ## 5. Check one episode in an independent probe
 
 ```bash
-python tools/reproduce.py run --cohort A --dataset NYC-311 --limit 1 --provider examples/portable_deepseek.json --out runs/nyc311_probe --deployment "DESCRIBE_YOUR_DEPLOYMENT" --workers 1 --active-requests 1 --rpm 12 --native-mode live --model-profiles /absolute/path/models.json --allow-api
+python tools/reproduce.py run --cohort A --dataset NYC-311 --limit 1 --provider examples/portable_deepseek.json --out runs/nyc311_probe --deployment "DESCRIBE_YOUR_DEPLOYMENT" --workers 1 --active-requests 1 --rpm 12 --allow-api
 ```
 
 Inspect the printed `planned`, `processed`, and `valid` counts, plus `progress.json` and the episode attempt record. A completed request alone does not establish valid forecast delivery.
 
-This probe checks startup and provider interaction. It is not a complete cohort and cannot be scored as one. `--limit` truncates the job list globally after dataset selection, while the manifest retains the full selected dataset IDs. It also becomes part of the immutable run configuration. Do not remove `--limit` and try to continue this output directory as a complete run; use the new directory in the next step.
+This probe checks startup and provider interaction. It is not a complete cohort and cannot be scored as one. `--limit` truncates the job list globally after dataset selection, while the manifest retains the full selected dataset IDs. It also becomes part of the immutable run configuration. Keep repeated `--dataset` arguments in the same order when resuming a limited run. Do not remove `--limit` and try to continue this output directory as a complete run; use the new directory in the next step.
 
 ## 6. Evaluate and score one complete dataset
 
 The following command runs the complete NYC-311 A cohort:
 
 ```bash
-python tools/reproduce.py run --cohort A --dataset NYC-311 --provider examples/portable_deepseek.json --out runs/nyc311_A --deployment "DESCRIBE_YOUR_DEPLOYMENT" --workers 1 --active-requests 1 --rpm 12 --native-mode live --model-profiles /absolute/path/models.json --allow-api
+python tools/reproduce.py run --cohort A --dataset NYC-311 --provider examples/portable_deepseek.json --out runs/nyc311_A --deployment "DESCRIBE_YOUR_DEPLOYMENT" --workers 1 --active-requests 1 --rpm 12 --allow-api
 python tools/reproduce.py score --out runs/nyc311_A
 ```
 
@@ -115,14 +115,14 @@ Use this portable `score` command for robust-v1.3 evaluation. The lower-level `c
 For all 300 A episodes, use a separate output directory:
 
 ```bash
-python tools/reproduce.py run --cohort A --provider examples/portable_deepseek.json --out runs/deepseek_A --deployment "DESCRIBE_YOUR_DEPLOYMENT" --workers 20 --active-requests 20 --rpm 12 --native-mode live --model-profiles /absolute/path/models.json --allow-api
+python tools/reproduce.py run --cohort A --provider examples/portable_deepseek.json --out runs/deepseek_A --deployment "DESCRIBE_YOUR_DEPLOYMENT" --workers 20 --active-requests 20 --rpm 12 --allow-api
 python tools/reproduce.py score --out runs/deepseek_A
 ```
 
 For all 100 B episodes, run inference without labels. B scoring uses organizer-held labels.
 
 ```bash
-python tools/reproduce.py run --cohort B --provider examples/portable_deepseek.json --out runs/deepseek_B --deployment "DESCRIBE_YOUR_DEPLOYMENT" --workers 20 --active-requests 20 --rpm 12 --native-mode live --model-profiles /absolute/path/models.json --allow-api
+python tools/reproduce.py run --cohort B --provider examples/portable_deepseek.json --out runs/deepseek_B --deployment "DESCRIBE_YOUR_DEPLOYMENT" --workers 20 --active-requests 20 --rpm 12 --allow-api
 ```
 
 `--workers` controls concurrent episodes, `--active-requests` bounds active LLM requests, and `--rpm` paces request starts. Rounds within an episode remain sequential. The request gate is shared within one portable process, not across separate processes. Choose these settings for the deployment before starting a run.
@@ -134,7 +134,7 @@ By default, native tool predictions come from the verified public cache. A missi
 Repeat the original command to resume. All finished episodes are skipped, including finished failed deliveries. Add `--retry-failed` only to continue an infrastructure-interrupted run:
 
 ```bash
-python tools/reproduce.py run --cohort A --dataset NYC-311 --provider examples/portable_deepseek.json --out runs/nyc311_A --deployment "DESCRIBE_YOUR_DEPLOYMENT" --workers 1 --active-requests 1 --rpm 12 --native-mode live --model-profiles /absolute/path/models.json --allow-api --retry-failed
+python tools/reproduce.py run --cohort A --dataset NYC-311 --provider examples/portable_deepseek.json --out runs/nyc311_A --deployment "DESCRIBE_YOUR_DEPLOYMENT" --workers 1 --active-requests 1 --rpm 12 --allow-api --retry-failed
 ```
 
 Recovery retains the same run ID, committed state, interaction budget and resource receipts. Each invocation writes a separate attempt snapshot and keeps the earlier snapshots, including partial traces. It does not restart a completed failed run or select a more successful attempt. Unknown local failures are marked `needs_review` rather than retried blindly. Incomplete usage receipts remain a scoring error; recovery does not invent missing token counts.

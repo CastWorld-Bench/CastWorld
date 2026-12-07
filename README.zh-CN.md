@@ -214,11 +214,11 @@ python -m venv .venv
 # Windows PowerShell: .venv\Scripts\Activate.ps1
 python -m pip install -c requirements-reproduce.txt -e ".[test,data]"
 python tools/reproduce.py prepare
-python tools/reproduce.py audit --cohort A --no-cache
-python tools/reproduce.py audit --cohort B --no-cache
+python tools/reproduce.py audit --cohort A
+python tools/reproduce.py audit --cohort B
 ```
 
-`prepare` 会校验并解压随仓库提供的压缩包，不会下载数据或调用大语言模型。解压约需 3 GB 空间，运行环境和新增日志还需另留空间。无需 Git LFS，也不依赖服务器上已有的仓库副本。上述输入校验命令跳过了原生工具的候选预测检查。Chronos、TimesFM、Sundial 和 Moirai 共需 1,600 条候选预测，当前发布包解压后包含其中 500 条。因此，完整评测需要调用本地预测工具现场推理，或补齐与任务匹配的缓存条目。仅使用缓存时，程序会在发出任何大语言模型请求前，先检查所选任务需要的全部候选预测。
+`prepare` 会校验并解压随仓库提供的压缩包，不会下载数据或调用大语言模型。解压约需 3 GB 空间，运行环境和新增日志还需另留空间。无需 Git LFS，也不依赖服务器上已有的仓库副本。上述命令还会核验每个任务的四份候选预测，分别来自 Chronos、TimesFM、Sundial 和 Moirai：A 榜 1,200 份，B 榜 400 份。核验不需要下载模型权重或调用大语言模型。
 
 **在哪里找到全部 25 个数据集？** [release/assets](release/assets) 包含已发布的原始序列压缩包 `raw_<dataset>.zip` 和 A/B 任务包 `dataset_<dataset>.zip`。数据、预测框架和评测代码的位置见[发布文件索引](release/README.md)。
 
@@ -237,12 +237,12 @@ python tools/test_release.py
 
 使用兼容 OpenAI **Chat Completions** 的接口，要求支持原生函数调用（框架提供的函数名为 `environment_action`），并返回 token 用量。若需更换接口、模型或调整容量限制及服务商选项，请将 `examples/portable_deepseek.json` 复制为本地配置文件，修改后通过 `--provider` 指定该文件。API 密钥应存入配置文件指定的环境变量。
 
-下例使用本地模型实时推理。请先[配置四个本地预测模型](docs/REPRODUCTION.md#native-tools)，将 `/absolute/path/models.json` 换成实际的模型部署配置文件路径，并在 `--deployment` 中填写实际部署信息。
+下例直接使用随发布包提供的候选预测。请配置大语言模型服务，并在 `--deployment` 中填写实际部署信息。
 
 ```bash
 export CASTWORLD_API_KEY='YOUR_KEY'
 # PowerShell: $env:CASTWORLD_API_KEY='YOUR_KEY'
-python tools/reproduce.py run --cohort A --provider examples/portable_deepseek.json --out runs/deepseek_A --deployment "Describe actual host, service and concurrency" --workers 20 --active-requests 20 --rpm 12 --native-mode live --model-profiles /absolute/path/models.json --allow-api
+python tools/reproduce.py run --cohort A --provider examples/portable_deepseek.json --out runs/deepseek_A --deployment "Describe actual host, service and concurrency" --workers 20 --active-requests 20 --rpm 12 --allow-api
 python tools/reproduce.py score --out runs/deepseek_A
 ```
 

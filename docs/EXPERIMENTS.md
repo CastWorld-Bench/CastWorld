@@ -28,4 +28,4 @@ Repeat the same command to resume. `--retry-failed` continues infrastructure-int
 
 ## Native Forecasting Tools
 
-The default mode uses the public Chronos, TimesFM, Sundial, and Moirai candidate cache, covering 500 of 1,600 candidates. A missing selected candidate stops generation before any LLM request. For complete evaluation, use live inference or supply the remaining matching cache entries. `--native-mode live --model-profiles /absolute/path/models.json` uses your own four local deployments. Record this deployment condition with the new run. See [native-tool setup](REPRODUCTION.md#native-tools).
+The default mode uses the frozen Chronos, TimesFM, Sundial, and Moirai candidates for all 400 episodes. Generation checks the selected candidates before making any LLM request. To measure your own four local deployments, use `--native-mode live --model-profiles /absolute/path/models.json` and record that configuration. See [native-tool setup](REPRODUCTION.md#native-tools).

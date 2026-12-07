@@ -72,7 +72,7 @@ The paper organizes context-aware tool use along two orthogonal axes. **CastRetr
 | Public checks | Verify exposed constraints without using held-out targets |
 | Final selection | Submit an existing valid agent-created forecast with the required horizon and units |
 
-The portable path supports verified cached native candidates and fresh local-model inference. The expanded release currently includes 500 of 1,600 required candidates; a complete cache-only run is not yet ready. Raw candidates must become agent forecast versions before submission; context acquisition and incorporation remain agent decisions. Recomputing candidates or defining new windows requires upstream weights and separate worker environments. See [native-tool reproduction](REPRODUCTION.md#native-tools).
+The portable path supports verified cached native candidates and fresh local-model inference. The release includes all 1,600 candidates for the 400 A/B episodes. Raw candidates must become agent forecast versions before submission; context acquisition and incorporation remain agent decisions. Recomputing candidates or defining new windows requires upstream weights and separate worker environments. See [native-tool reproduction](REPRODUCTION.md#native-tools).
 
 ## Interaction and trace
 

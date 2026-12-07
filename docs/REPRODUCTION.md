@@ -12,8 +12,8 @@ python tools/verify_release_scope.py
 python tools/verify_dataset_documentation.py
 python tools/export_raw_data.py check
 python tools/verify_public_data.py
-python tools/reproduce.py audit --cohort A --no-cache
-python tools/reproduce.py audit --cohort B --no-cache
+python tools/reproduce.py audit --cohort A
+python tools/reproduce.py audit --cohort B
 python tools/test_release.py
 ```
 
@@ -37,7 +37,7 @@ The public-boundary verifier checks B target timestamps against released source 
 
 ## Native Tools
 
-The 400-episode release includes 500 of the 1,600 required cached native forecasts. For complete evaluation, use live inference with the four deployed models or supply the remaining matching cache entries. The `--no-cache` audits above verify inputs only; cache-only runs verify selected candidates before starting LLM requests.
+The release provides four cached native forecasts for each of the 400 episodes. The audits above verify all 1,600 candidates before any LLM run. For an upgrade from an already prepared release, use a fresh checkout and output directory; `prepare` will not overwrite an older extracted cache, and run manifests pin the release checksum.
 
 Resource anchors use fixed validation measurements. Profiles specify training-source bindings and A/B task policies before evaluation; test outcomes are not used to recalibrate anchors.
 
