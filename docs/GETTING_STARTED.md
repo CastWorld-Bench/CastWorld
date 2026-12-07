@@ -93,7 +93,7 @@ python tools/reproduce.py run --cohort A --dataset NYC-311 --limit 1 --provider 
 
 Inspect the printed `planned`, `processed`, and `valid` counts, plus `progress.json` and the episode attempt record. A completed request alone does not establish valid forecast delivery.
 
-This probe checks startup and provider interaction. It is not a complete cohort and cannot be scored as one. `--limit` truncates the job list globally after dataset selection, while the manifest retains the full selected dataset IDs. It also becomes part of the immutable run configuration. Keep repeated `--dataset` arguments in the same order when resuming a limited run. Do not remove `--limit` and try to continue this output directory as a complete run; use the new directory in the next step.
+This probe checks startup and provider interaction. It is not a complete cohort and cannot be scored as one. `--limit` truncates the job list globally after dataset selection. Resuming in the same output directory requires the same limit and selected episodes: changing the order of repeated `--dataset` arguments is rejected if it changes which episodes are included. Use a new output directory for the complete run in the next step.
 
 ## 6. Evaluate and score one complete dataset
 

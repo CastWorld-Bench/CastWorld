@@ -5,6 +5,7 @@ import argparse
 from contextlib import contextmanager
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
+from itertools import islice
 import json
 import os
 from pathlib import Path
@@ -158,9 +159,15 @@ def verify_cached_candidates(service, jobs):
     for dataset, sample, bundle, _ in jobs:
         for model in ('chronos', 'timesfm', 'sundial', 'moirai'):
             try:
-                service.predict(model, bundle.episode)
+                result = service.predict(model, bundle.episode)
             except InfrastructureError:
                 missing.append((dataset, sample, model))
+                continue
+            if result['status'] != 'ok':
+                raise InfrastructureError(
+                    f"Native cache preflight failed: {dataset} / {sample} / {model} returned "
+                    f"{result['status']} under its frozen profile. No LLM requests were started."
+                )
     if missing:
         raise InfrastructureError(
             f'Native cache preflight failed: {len(missing)} candidates unavailable. '
@@ -296,8 +303,18 @@ def run_locked(args):
                     if (ROOT / 'release/manifest.json').exists() else None,
                 'credential_sha256': hashlib.sha256(os.environ[provider.api_key_env].encode()).hexdigest()}
     stamp = out / 'run_manifest.json'
-    if stamp.exists() and read(stamp) != identity:
-        raise ValueError('Configuration drift on resume; use a new output directory')
+    if stamp.exists():
+        previous = read(stamp)
+        if previous != identity:
+            raise ValueError('Configuration drift on resume; use a new output directory')
+        if args.limit is not None:
+            # The manifest preserves dataset insertion order, but dict equality ignores it.
+            def limited_tasks(selection):
+                tasks = ((d, s) for d, samples in selection.items() for s in samples)
+                return set(islice(tasks, args.limit))
+            if limited_tasks(previous['selected_ids']) != limited_tasks(selected):
+                raise ValueError('Configuration drift on resume: --dataset order changes the tasks '
+                                 'selected by --limit; use a new output directory')
     write(stamp, identity)
     store = Store(out / 'store')
     if native_mode == 'live':
