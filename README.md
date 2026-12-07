@@ -214,11 +214,11 @@ python -m venv .venv
 # Windows PowerShell: .venv\Scripts\Activate.ps1
 python -m pip install -c requirements-reproduce.txt -e ".[test,data]"
 python tools/reproduce.py prepare
-python tools/reproduce.py audit --cohort A --no-cache
-python tools/reproduce.py audit --cohort B --no-cache
+python tools/reproduce.py audit --cohort A
+python tools/reproduce.py audit --cohort B
 ```
 
-`prepare` verifies and extracts the included archives without downloading data or calling an LLM. Allow about 3 GB for extraction, plus space for the environment and new logs. No Git LFS or previous server checkout is needed. The input audits above omit native-candidate checks. The expanded release currently includes 500 of 1,600 required Chronos, TimesFM, Sundial, and Moirai candidates. Complete evaluation therefore requires live local forecasting tools or the remaining matching cache entries. Cache-only generation checks all selected candidates before starting any LLM request.
+`prepare` verifies and extracts the included archives without downloading data or calling an LLM. Allow about 3 GB for extraction, plus space for the environment and new logs. No Git LFS or previous server checkout is needed. The audits verify one cached forecast from each of Chronos, TimesFM, Sundial, and Moirai for every episode: 1,200 candidates on A and 400 on B. Neither audit requires model weights or an LLM.
 
 **Looking for all 25 datasets?** The released source series and A/B task packages are included in [release/assets](release/assets), as `raw_<dataset>.zip` and `dataset_<dataset>.zip`. The [release map](release/README.md) identifies the data, harness, and evaluation files.
 
@@ -237,12 +237,12 @@ The demo uses synthetic inputs and a scripted agent. It writes a trace and a leg
 
 Use an OpenAI-compatible **Chat Completions** endpoint that supports native function calling (the harness exposes `environment_action`) and reports token usage. To change the endpoint, model, capacity limits, or provider options, copy `examples/portable_deepseek.json` to a local profile and pass its path to `--provider`. Store the API key in the environment variable named by that profile.
 
-The example uses live inference: configure the [four local forecasting models](docs/REPRODUCTION.md#native-tools), replace `/absolute/path/models.json` with your deployment profile, and describe your setup in `--deployment`.
+The example uses the included native forecasts. Configure the LLM provider and describe your setup in `--deployment`.
 
 ```bash
 export CASTWORLD_API_KEY='YOUR_KEY'
 # PowerShell: $env:CASTWORLD_API_KEY='YOUR_KEY'
-python tools/reproduce.py run --cohort A --provider examples/portable_deepseek.json --out runs/deepseek_A --deployment "Describe actual host, service and concurrency" --workers 20 --active-requests 20 --rpm 12 --native-mode live --model-profiles /absolute/path/models.json --allow-api
+python tools/reproduce.py run --cohort A --provider examples/portable_deepseek.json --out runs/deepseek_A --deployment "Describe actual host, service and concurrency" --workers 20 --active-requests 20 --rpm 12 --allow-api
 python tools/reproduce.py score --out runs/deepseek_A
 ```
 

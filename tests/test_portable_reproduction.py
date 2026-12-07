@@ -2,6 +2,7 @@ import argparse
 import importlib.util
 import json
 from pathlib import Path
+from types import SimpleNamespace
 import zipfile
 
 import pytest
@@ -70,6 +71,46 @@ def test_prepare_rejects_archive_traversal(tmp_path, monkeypatch, portable):
 def test_generation_requires_opt_in(tmp_path, portable):
     with pytest.raises(PermissionError):
         portable.run(argparse.Namespace(allow_api=False, out=tmp_path))
+
+
+def test_cache_preflight_requires_a_usable_candidate(portable, bundle):
+    from castbench.common import InfrastructureError
+    jobs = [('dataset', 'sample', bundle, None)]
+    states = dict.fromkeys(('chronos', 'timesfm', 'sundial', 'moirai'), 'ok')
+    service = SimpleNamespace(predict=lambda model, episode: {'status': states[model]})
+    assert portable.verify_cached_candidates(service, jobs) == 4
+    states['sundial'] = 'not_applicable'
+    with pytest.raises(InfrastructureError, match='sundial.*not_applicable'):
+        portable.verify_cached_candidates(service, jobs)
+
+
+@pytest.mark.parametrize('limit, should_reject', [(1, True), (2, False), (None, False)])
+def test_resume_checks_effective_task_selection(limit, should_reject, portable, offline_execution, monkeypatch):
+    args = offline_execution
+    args.limit, args.dataset = limit, ['first', 'second']
+    monkeypatch.setattr(portable, 'cohort', lambda which: {'first': ['a'], 'second': ['b']})
+    monkeypatch.setattr(portable, 'load_bundles', lambda which, dataset, ids: {s: (None, None) for s in ids})
+    planned = []
+    class PreflightReached(Exception):
+        pass
+    def capture(service, jobs):
+        planned.append([(d, s) for d, s, *_ in jobs])
+        raise PreflightReached
+    monkeypatch.setattr(portable, 'verify_cached_candidates', capture)
+    with pytest.raises(PreflightReached):
+        portable.run(args)
+    with pytest.raises(PreflightReached):
+        portable.run(args)
+    assert planned[0] == planned[1] == [('first', 'a'), ('second', 'b')][:limit]
+    args.dataset.reverse()
+    if should_reject:
+        with pytest.raises(ValueError, match='Configuration drift'):
+            portable.run(args)
+        assert len(planned) == 2
+    else:
+        with pytest.raises(PreflightReached):
+            portable.run(args)
+        assert set(planned[-1]) == set(planned[0])
 
 
 def test_live_native_requires_explicit_local_profiles(portable):

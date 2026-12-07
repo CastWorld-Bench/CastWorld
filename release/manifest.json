@@ -336,8 +336,8 @@
     },
     {
       "path": "release/assets/native_cache.zip",
-      "sha256": "15f8980b29bb1e63a56e6eadc897284029f6e731888f990e21a400d06fa0b6eb",
-      "bytes": 6077318,
+      "sha256": "b3c77302ac611cf1deb6c8136b1b54f46a42a589bbc9ec6972996415c987da71",
+      "bytes": 12521129,
       "category": "native_tool_cache"
     }
   ],
@@ -31407,8 +31407,8 @@
       "bytes": 1290
     },
     "benchmark_data/runtime/native_cache.jsonl": {
-      "sha256": "c9451238f2398d6cf30e9a0a282f293c193ec8e5bebc9ee91a1a16f7bce538d7",
-      "bytes": 17997577
+      "sha256": "057b42378297511f4d32758c89c445aa5ffdfb179bf3f80c24daf6024645fd67",
+      "bytes": 37437553
     }
   },
   "task_inventory": [
@@ -31866,9 +31866,9 @@
   "publication_scope": "Released source series, A/B task inputs, public A labels, harness configuration, and native-tool candidates.",
   "native_cache": {
     "required_candidates": 1600,
-    "available_candidates": 500,
-    "complete": false,
-    "missing_candidates": 1100,
+    "available_candidates": 1600,
+    "complete": true,
+    "missing_candidates": 0,
     "alternative": "Live local inference with explicit model profiles"
   }
 }

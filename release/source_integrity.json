@@ -125,7 +125,7 @@
       "archived_server_sha256": null
     },
     "tools/reproduce.py": {
-      "sha256": "b7c7bc15a8972707fd30cdafa114f8adacd35df1c270c40a0d217a1737260078",
+      "sha256": "7df21a49fd4754c06e2e38de8232517c8c0a835e56018b430a696527329ed342",
       "archived_server_sha256": null
     },
     "tools/test_release.py": {
